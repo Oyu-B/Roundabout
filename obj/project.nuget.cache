@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "0f0RygJy778=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Okooji\\Documents\\DSA221\\RoundaboutSim\\RoundaboutSim.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Okooji\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.31\\microsoft.netcore.app.ref.8.0.31.nupkg.sha512",
+    "C:\\Users\\Okooji\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.31\\microsoft.windowsdesktop.app.ref.8.0.31.nupkg.sha512",
+    "C:\\Users\\Okooji\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.31\\microsoft.aspnetcore.app.ref.8.0.31.nupkg.sha512"
+  ],
+  "logs": []
+}
