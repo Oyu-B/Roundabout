@@ -33,7 +33,8 @@ namespace RoundaboutSim.Sim
         /// <summary>Хугацааг ажиллаж байх явцад өөрчилнэ (дараагийн фазаас хүчинтэй).</summary>
         public void Configure(int green, int yellow, bool smart, int minGreen, int maxGreen)
         {
-            if (green < 1 || yellow < 1 || minGreen < 1 || maxGreen < minGreen)
+            if (green < 1 || green > SimConfig.MaxGreenLimit || yellow < 1 ||
+                minGreen < 1 || maxGreen < minGreen || maxGreen > SimConfig.MaxGreenLimit)
                 throw new ArgumentException("Гэрлийн хугацаа буруу");
             GreenTime = green;
             YellowTime = yellow;
