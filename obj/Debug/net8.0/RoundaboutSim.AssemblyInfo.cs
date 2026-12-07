@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RoundaboutSim")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2b410a17a0fbd9c3c0bce400e19549265e2540b0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4829b1c47d1a415a46606ff5925d308299e5ac1c")]
 [assembly: System.Reflection.AssemblyProductAttribute("RoundaboutSim")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RoundaboutSim")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -29,6 +29,7 @@ namespace RoundaboutSim.DataStructures
         /// <summary>O(1) (амортизацитай). Дүүрсэн бол 2 дахин өсгөнө, autoGrow=false бол алдаа.</summary>
         public void Enqueue(T item)
         {
+            // Shine elementiig daraalalyn ard nemne; bagtaamj duursen bol massiviig usgunu.
             if (count == items.Length)
             {
                 if (!autoGrow) throw new InvalidOperationException("Дараалал дүүрсэн");
@@ -41,6 +42,7 @@ namespace RoundaboutSim.DataStructures
         /// <summary>O(1). Хоосон бол InvalidOperationException.</summary>
         public T Dequeue()
         {
+            // Hamgiin turuund orson elementiig avaad ehleliin indexiig uragshluulna.
             if (count == 0) throw new InvalidOperationException("Дараалал хоосон");
             T value = items[head];
             items[head] = default(T);
@@ -90,6 +92,7 @@ namespace RoundaboutSim.DataStructures
 
         private void Grow()
         {
+            // Huuchin elementuudiig FIFO daraalal aldagduulahgui tom massiv ruu huulna.
             T[] bigger = new T[items.Length * 2];
             for (int i = 0; i < count; i++) bigger[i] = items[(head + i) % items.Length];
             items = bigger;

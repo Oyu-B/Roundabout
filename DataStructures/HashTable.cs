@@ -43,6 +43,7 @@ namespace RoundaboutSim.DataStructures
         /// <summary>O(1) дундаж, O(n) хамгийн муу. Байгаа түлхүүрийн утгыг шинэчилнэ.</summary>
         public void Put(string key, TValue value)
         {
+            // Tuluuriig hash-aar bucket ruu huvaarilaad, davhtsliig chaining-eer shiidne.
             if (key == null) throw new ArgumentNullException("key");
             int idx = Hash(key, buckets.Length);
             for (Node cur = buckets[idx]; cur != null; cur = cur.Next)
@@ -61,6 +62,7 @@ namespace RoundaboutSim.DataStructures
         /// <summary>O(1) дундаж</summary>
         public bool TryGet(string key, out TValue value)
         {
+            // Tuhain bucket-iig haij, key oldvol utga bolon true butsaana.
             if (key == null) throw new ArgumentNullException("key");
             for (Node cur = buckets[Hash(key, buckets.Length)]; cur != null; cur = cur.Next)
             {
@@ -92,6 +94,7 @@ namespace RoundaboutSim.DataStructures
         /// <summary>O(1) дундаж. Байхгүй түлхүүр бол false.</summary>
         public bool Remove(string key)
         {
+            // Key oldvol chaining dahi holboosiig salgaad husnegteesee ustgana.
             if (key == null) throw new ArgumentNullException("key");
             int idx = Hash(key, buckets.Length);
             Node prev = null;
@@ -119,6 +122,7 @@ namespace RoundaboutSim.DataStructures
 
         private void Resize()
         {
+            // Bagtaamj duureh ued bucket-iin toog nemj, buh key-value hosyg dahin bairluulna.
             Node[] old = buckets;
             buckets = new Node[old.Length * 2];
             for (int i = 0; i < old.Length; i++)

@@ -207,6 +207,29 @@ namespace RoundaboutSim.Tests
             Check("S6c хаагдсан орцонд шинэ машин орохгүй", acc.Queues[2].Count == 0);
             Check("S6d хамгийн ихдээ 2 чиглэл хаагдана", acc.CloseArm(1, 0) && !acc.CloseArm(3, 0));
 
+            PedestrianCrossing crossing = new PedestrianCrossing();
+            Check("P1 Буруу тооны хүнтэй гарцын хүсэлт авахгүй", !crossing.PressButton(0));
+            Check("P2 Товч дарахад хүмүүс дараалалд бүртгэгдэнэ",
+                crossing.PressButton(3) && crossing.WaitingGroups == 1 && crossing.WaitingPeople == 3);
+            crossing.Tick(false);
+            Check("P3 Машины гэрэл ногоон үед явган хүний дохио асахгүй", !crossing.IsWalkSignal);
+            crossing.Tick(true);
+            Check("P4 Машины гэрэл улаан болоход явган хүний ногоон дохио асна",
+                crossing.IsWalkSignal && crossing.Remaining == PedestrianCrossing.WalkDuration && crossing.WaitingPeople == 0);
+            crossing.Tick(true); crossing.Tick(true); crossing.Tick(true); crossing.Tick(true); crossing.Tick(true);
+            Check("P5 Таван алхмын дараа бүлэг гарцыг дуусгаж бүртгэнэ",
+                !crossing.IsWalkSignal && crossing.TotalCrossed == 3 && crossing.Remaining == 0);
+
+            Simulation walkSim = new Simulation(Cfg(9, 0.0));
+            walkSim.AddCar(0, 1);
+            walkSim.PressCrosswalkButton(1, 2);
+            walkSim.StepOnce();
+            walkSim.StepOnce();
+            Check("P6 Явган хүний ногоон асахад автомашины дохио улаан хэвээр байна",
+                walkSim.Crossings[1].IsWalkSignal && walkSim.Light.StateOf(1) == LightState.Red);
+            Check("P7 Явган хүн гарц дээр байхад машин нэвтрэх цэг дээр хүлээнэ",
+                walkSim.Ring[1] != null && walkSim.Ring[1].Dest == 1);
+
             TrafficLight smart = new TrafficLight(20, 3, true, 8, 40);
             bool[] open = { true, true, true, true };
             Check("S7 ухаалаг гэрэл: дараалалгүй -> MinGreen", smart.ComputeGreen(0, new int[] { 0, 0, 0, 0 }, open) == 8);

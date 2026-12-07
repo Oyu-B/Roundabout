@@ -28,6 +28,7 @@ namespace RoundaboutSim.Sim
         public Graph Topology { get; private set; }
         public Statistics Stats { get; private set; }
         public bool[] Closed { get; private set; }
+        public PedestrianCrossing[] Crossings { get; private set; }
 
         private int[] closedLeft;       // >0: үлдсэн алхам, -1: гараар хаасан (OpenArm хүртэл)
         private Random arrivalRnd;      // зөвхөн машин ирэлтэд (seed-ээр давтагдана)
@@ -43,12 +44,15 @@ namespace RoundaboutSim.Sim
         /// <summary>Симуляцыг эхнээс нь (ижил seed-ээр) дахин эхлүүлнэ.</summary>
         public void Reset()
         {
+            // Simulation-iin alham, daraalal, mashin, osol, random uusegchiig anhnaas ni uusgene.
             Step = 0;
             nextId = 1;
             Queues = new CircularQueue<Car>[Arms];
             for (int i = 0; i < Arms; i++) Queues[i] = new CircularQueue<Car>(16);
             Ring = new Car[Arms];
             Closed = new bool[Arms];
+            Crossings = new PedestrianCrossing[Arms];
+            for (int i = 0; i < Arms; i++) Crossings[i] = new PedestrianCrossing();
             closedLeft = new int[Arms];
             Stats = new Statistics();
             arrivalRnd = new Random(Config.Seed);
@@ -59,6 +63,7 @@ namespace RoundaboutSim.Sim
 
         private void BuildTopology()
         {
+            // Orts bolon toirognii hesguudiig graph-iin zanilaa bolgoj, yvah zamaar ni holbono.
             Topology = new Graph(2 * Arms);
             for (int i = 0; i < Arms; i++)
             {
@@ -77,7 +82,8 @@ namespace RoundaboutSim.Sim
 
         public void StepOnce()
         {
-            Step++;
+            // Neg alhamd mashinii irj ireh, osol, gerel, yavgan garts, hudulguun, statistic-iig shinechilne.
+            Step++; // Simulation neg hugatsaany alham uragshilna.
             UpdateAccidents();                                   // (0) нэмэлт №7
 
             for (int d = 0; d < Arms; d++)                       // (1) машин ирэх
@@ -89,7 +95,15 @@ namespace RoundaboutSim.Sim
                 }
             }
 
-            Light.Tick(QueueLengths(), OpenArms());              // (2) гэрэл
+            bool pedestriansAreCrossing = false;
+            // Yavgan hun gartsaar nevtreh ued mashinii gerliin hugatsaag tur zogsoono.
+            for (int a = 0; a < Arms; a++)
+                pedestriansAreCrossing |= Crossings[a].IsWalkSignal;
+            if (!pedestriansAreCrossing)
+                Light.Tick(QueueLengths(), OpenArms()); // Yavgan garts ajillahgui ued gerliin tsikliig urgeljluulne.
+
+            for (int a = 0; a < Arms; a++)
+                Crossings[a].Tick(Light.StateOf(a) == LightState.Red);              // (2) гэрэл
 
             MoveRing();                                          // (3) тойрог хөдлөх, гарах
             AdmitCars();                                         //     ногоон орцоос орох
@@ -100,6 +114,7 @@ namespace RoundaboutSim.Sim
 
         private void EnqueueCar(Car c)
         {
+            // Hureh chiglel haagdsan bol neelttei zam haij, mashiniig ortsnii FIFO daraalald nemne.
             if (Closed[c.Dest]) Reroute(c, c.Origin);
             Queues[c.Origin].Enqueue(c);
             Stats.OnArrival(c.Origin);
@@ -108,12 +123,14 @@ namespace RoundaboutSim.Sim
         /// <summary>Тойрогт байгаа бүх машин 1 нүд урагш; очих гарцдаа хүрсэн нь гарна.</summary>
         private void MoveRing()
         {
+            // Mashin buriig toirog deer neg hesgeer uragshluulna; hureh gazart irsniig gargana.
             Car[] next = new Car[Arms];
             for (int i = 0; i < Arms; i++)
             {
                 Car c = Ring[i];
                 if (c == null) continue;
-                if (c.Dest == i) Stats.OnExit(c, Step);
+                if (c.Dest == i && Crossings[i].IsWalkSignal) next[i] = c;
+                else if (c.Dest == i) Stats.OnExit(c, Step);
                 else next[(i + 1) % Arms] = c;
             }
             Ring = next;
@@ -122,9 +139,10 @@ namespace RoundaboutSim.Sim
         /// <summary>Ногоон гэрэлтэй, хаагдаагүй орц бүрээс секундэд 1 машин, нүд чөлөөтэй бол.</summary>
         private void AdmitCars()
         {
+            // Nogoon gereltei, sul orts bol daraalalyn ehnii mashiniig toirogt oruulna.
             for (int a = 0; a < Arms; a++)
             {
-                if (Closed[a] || !Light.CanEnter(a) || Queues[a].IsEmpty || Ring[a] != null) continue;
+                if (Closed[a] || Crossings[a].IsWalkSignal || !Light.CanEnter(a) || Queues[a].IsEmpty || Ring[a] != null) continue;
                 Car c = Queues[a].Dequeue();
                 c.EnterStep = Step;
                 Stats.OnEnter(c, Step);
@@ -145,6 +163,7 @@ namespace RoundaboutSim.Sim
         /// <summary>duration &lt;= 0 бол OpenArm дуудах хүртэл хаалттай. Хамгийн ихдээ 2 чиглэл хаагдана.</summary>
         public bool CloseArm(int arm, int duration)
         {
+            // Chigleliig haaj graph deer blocked bolgood, uur zamaar yavah mashinuudiig shinechillne.
             if (arm < 0 || arm >= Arms || Closed[arm] || ClosedCount() >= 2) return false;
             Closed[arm] = true;
             closedLeft[arm] = duration > 0 ? duration : -1;
@@ -156,6 +175,7 @@ namespace RoundaboutSim.Sim
 
         public void OpenArm(int arm)
         {
+            // Haasan chigleliig neegeed graph-iin yvah zamd butsaaj oruulna.
             if (arm < 0 || arm >= Arms || !Closed[arm]) return;
             Closed[arm] = false;
             closedLeft[arm] = 0;
@@ -164,6 +184,7 @@ namespace RoundaboutSim.Sim
 
         private void UpdateAccidents()
         {
+            // Osliin hugatsaag tootsoj duusaad, tohiruulsan magadlaltai shine osol uusgene.
             for (int a = 0; a < Arms; a++)
             {
                 if (Closed[a] && closedLeft[a] > 0)
@@ -186,6 +207,7 @@ namespace RoundaboutSim.Sim
         /// </summary>
         private void Reroute(Car c, int slot)
         {
+            // BFS graph ashiglan haagdsan hureh gazriig orloh hamgiin oir neelttei chigleliig olno.
             int best = -1;
             int bestDist = int.MaxValue;
             for (int a = 0; a < Arms; a++)
@@ -204,6 +226,7 @@ namespace RoundaboutSim.Sim
 
         private void RerouteAll()
         {
+            // Toirog bolon ortsnii daraalald baigaa, haagdsan chiglel ruu yavah mashinuudiig shalgana.
             for (int i = 0; i < Arms; i++)
                 if (Ring[i] != null && Closed[Ring[i].Dest]) Reroute(Ring[i], i);
             for (int a = 0; a < Arms; a++)
@@ -219,9 +242,17 @@ namespace RoundaboutSim.Sim
         /// <summary>Гараар машин нэмэх (шаардлага 2). Хаалттай чиглэл эсвэл буруу очих чиглэл бол false.</summary>
         public bool AddCar(int arm, int dest)
         {
+            // Chigleliin utgiig shalgaad mashiniig simulation-d garaar nemne.
             if (arm < 0 || arm >= Arms || dest < 0 || dest >= Arms || arm == dest || Closed[arm]) return false;
             EnqueueCar(new Car(nextId++, arm, dest, Step));
             return true;
+        }
+
+        public bool PressCrosswalkButton(int arm, int people)
+        {
+            // Zuv chigleliin yavgan gartsnii huseltiig daraalald burtgene.
+            if (arm < 0 || arm >= Arms) return false;
+            return Crossings[arm].PressButton(people);
         }
 
         public int[] QueueLengths()

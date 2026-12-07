@@ -18,6 +18,7 @@ namespace RoundaboutSim.Sim
 
         public void OnEnter(Car c, int step)
         {
+            // Mashin toirogt orson ued huleesen hugatsaag tootsoj, oroltyn medeellig hadgalna.
             int wait = step - c.ArrivalStep;
             Add("entered:" + c.Origin);
             Add("waitSum:" + c.Origin, wait);
@@ -26,6 +27,7 @@ namespace RoundaboutSim.Sim
 
         public void OnExit(Car c, int step)
         {
+            // Mashin toirog duusgan garah ued yavsan alham bolon chigleliin statistikiig nemne.
             Add("passed:" + c.Origin);                       // ирсэн чиглэлээр нь нэвтэрсэн тоо
             Add("od:" + c.Origin + ">" + c.Dest);            // гарал-очих матриц
             Add("tripSum:" + c.Origin, step - c.EnterStep);  // тойрог дотор өнгөрүүлсэн хугацаа

@@ -14,6 +14,7 @@ namespace RoundaboutSim
         public static int Main(string[] args)
         {
             Console.OutputEncoding = System.Text.Encoding.UTF8;
+            // Argument ugvul command-line gorimoor; uguhgui bol undsen tseseer ajilluulna.
             if (args.Length > 0) return RunCli(args);
 
             sim = new Simulation(cfg);
@@ -33,6 +34,7 @@ namespace RoundaboutSim
                     case "7": Report.Print(sim); break;
                     case "8": Optimizer.Run(cfg, ReadInt("Алхмын тоо", 500), true); break;
                     case "9": TestRunner.RunAll(); break;
+                    case "10": PedestrianMenu(); break;
                     case "0": return 0;
                     default: Console.WriteLine("Буруу сонголт."); break;
                 }
@@ -43,6 +45,7 @@ namespace RoundaboutSim
 
         private static int RunCli(string[] args)
         {
+            // Command-line songoltuudiig unshaad simulation, test esvel optimization ajilluulna.
             int steps = 100;
             bool run = false, optimize = false, test = false;
             for (int i = 0; i < args.Length; i++)
@@ -78,7 +81,6 @@ namespace RoundaboutSim
             return 0;
         }
 
-        // ------------------------------------------------------------------ Цэс
 
         private static void PrintMenu()
         {
@@ -93,12 +95,14 @@ namespace RoundaboutSim
             Console.WriteLine("7. Статистик тайлан");
             Console.WriteLine("8. Хугацааны оновчлол (тохиргоо харьцуулах)");
             Console.WriteLine("9. Тест ажиллуулах");
+            Console.WriteLine("10. Явган хүний гарцын товч дарах");
             Console.WriteLine("0. Гарах");
             Console.Write("Сонголт: ");
         }
 
         private static void ConfigMenu()
         {
+            // Mashin oroh magadlal, gerliin hugatsaa, smart gorim, osliin magadlaliig tohiruulna.
             int oldSeed = cfg.Seed;
             cfg.Seed = ReadInt("Seed", cfg.Seed);
             string pAll = ReadLine("Бүх чиглэлийн ирэх магадлал 0..1 (хоосон = чиглэл тус бүрээр)", "");
@@ -139,6 +143,7 @@ namespace RoundaboutSim
 
         private static void RunInteractive()
         {
+            // Simulation-iig songoson alhmuudaar ajilluulj, alham buriin tulviig delgetsend haruulna.
             int steps = ReadInt("Хэдэн алхам ажиллуулах", 100);
             int delay = ReadInt("Алхам бүрийн саатал (мс, 0 = саатуулахгүй)", 300);
             if (delay > 0) Console.WriteLine("Зогсоох: дурын товч дарна уу.");
@@ -156,8 +161,32 @@ namespace RoundaboutSim
             Report.Print(sim);
         }
 
+        private static void PedestrianMenu()
+        {
+            // Chiglelees songoj, yavgan zorchiigchdiin tovchnii huseltiig daraalald burtgene.
+            Console.WriteLine("Явган хүний гарцын товч дарах чиглэлийг сонгоно уу:");
+            for (int i = 0; i < Simulation.Arms; i++)
+            {
+                PedestrianCrossing crossing = sim.Crossings[i];
+                string signal = crossing.IsWalkSignal
+                    ? "ЯВЖ БОЛНО (" + crossing.Remaining + " алхам үлдсэн)"
+                    : "ХҮЛЭЭНЭ";
+                Console.WriteLine(i + ". " + Simulation.ArmNames[i] + " — " + signal
+                    + ", хүлээж буй хүн: " + crossing.WaitingPeople);
+            }
+
+            int arm = ReadArm("Гарцын чиглэлийн дугаар");
+            if (arm < 0 || arm >= Simulation.Arms) { Console.WriteLine("Чиглэлийн дугаар 0-3-ын хооронд байх ёстой."); return; }
+            int people = ReadInt("Товч дарж хүлээх хүний тоо", 1);
+            if (sim.PressCrosswalkButton(arm, people))
+                Console.WriteLine(people + " явган зорчигчийн хүсэлтийг дараалалд бүртгэлээ. Машины гэрэл улаан болох үед явган хүний ногоон дохио асна.");
+            else
+                Console.WriteLine("Хүний тоо 1-ээс бага байна. Хүсэлтийг бүртгэсэнгүй.");
+        }
+
         private static void AddCarMenu()
         {
+            // Oroh bolon hureh chigleliig avaad simulation-d garaar neg mashin nemne.
             int arm = ReadArm("Ирэх чиглэл");
             int dest = ReadArm("Очих чиглэл");
             Console.WriteLine(sim.AddCar(arm, dest) ? "Машин нэмэгдлээ." : "Нэмэх боломжгүй (хаалттай чиглэл эсвэл эх = очих).");
@@ -165,6 +194,7 @@ namespace RoundaboutSim
 
         private static void AccidentMenu()
         {
+            // Chiglel haah/neeh uildliig songuulj, bolomjtoi chigleluudees negiig ni avna.
             Console.WriteLine("Чиглэлийн төлөв:");
             for (int i = 0; i < Simulation.Arms; i++)
                 Console.WriteLine(i + ". " + Simulation.ArmNames[i] + " — " + (sim.Closed[i] ? "ХААЛТТАЙ" : "НЭЭЛТТЭЙ"));
@@ -214,18 +244,22 @@ namespace RoundaboutSim
             int duration = ReadInt("Хаалттай байх хугацаа (алхам, 0 = гараар нээх хүртэл)", 20);
             bool closed = sim.CloseArm(arm, duration);
             Console.WriteLine(closed
-                ? Simulation.ArmNames[arm] + " чиглэлийг хаалаа; машинуудыг дахин чиглүүлэв."
+                ? Simulation.ArmNames[arm] + " чиглэлийг хаалаа. Энэ чиглэлээр зорчихоор байсан машинууд нээлттэй өөр чиглэлээр явна."
                 : "Чиглэлийг хааж чадсангүй.");
         }
 
         private static int ReadListedArm(bool[] selectable)
         {
+            // Chigleliig sumtai tovchoor songono; terminal demjihgui bol dugaar oruulna.
             int[] choices = new int[selectable.Length];
             int choiceCount = 0;
             for (int i = 0; i < selectable.Length; i++)
                 if (selectable[i]) choices[choiceCount++] = i;
 
             if (choiceCount == 0) return -1;
+
+            if (Console.IsInputRedirected || Console.IsOutputRedirected)
+                return ReadListedArmByNumber(choices, choiceCount);
 
             Console.WriteLine("↑/↓ суммаар сонгоно, Enter-ээр батална, Esc-ээр буцна.");
             int selected = 0;
@@ -261,8 +295,26 @@ namespace RoundaboutSim
                     return -1;
             }
         }
+        private static int ReadListedArmByNumber(int[] choices, int choiceCount)
+        {
+            while (true)
+            {
+                Console.Write("Жагсаалтаас чиглэлийн дугаарыг оруулна уу: ");
+                string input = Console.ReadLine();
+                if (input == null) return -1;
+
+                int arm;
+                if (int.TryParse(input, out arm))
+                    for (int i = 0; i < choiceCount; i++)
+                        if (choices[i] == arm) return arm;
+
+                Console.WriteLine("Жагсаалтад байгаа дугаараас сонгоно уу.");
+            }
+        }
+
         private static void Render()
         {
+            // Gerel, mashinii daraalal, toirog deerh mashin, yavganii dohionii tulviig haruulna.
             Console.WriteLine();
             string group = sim.Light.GreenGroup == 0 ? "Хойд-Урд" : "Баруун-Зүүн";
             Console.WriteLine("=== Алхам " + sim.Step + " | Идэвхтэй: " + group + (sim.Light.IsYellow ? " ШАР" : " НОГООН")
@@ -282,9 +334,13 @@ namespace RoundaboutSim
                 Car c = sim.Ring[i];
                 ring += "[" + Simulation.ArmNames[i].Substring(0, 1) + ":" + (c == null ? "." : "#" + c.Id + ">" + Simulation.ArmNames[c.Dest].Substring(0, 1)) + "] ";
             }
+            for (int a = 0; a < Simulation.Arms; a++)
+            {
+                PedestrianCrossing crossing = sim.Crossings[a];
+                Console.WriteLine("  Явган хүний дохио: " + (crossing.IsWalkSignal ? "ногоон (" + crossing.Remaining + " алхам үлдсэн)" : "улаан") + "; хүлээж буй хүн: " + crossing.WaitingPeople);
+            }
             Console.WriteLine(ring);
         }
-
 
         private static bool KeyPressed()
         {

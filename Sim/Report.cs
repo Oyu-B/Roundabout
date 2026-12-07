@@ -7,6 +7,7 @@ namespace RoundaboutSim.Sim
     {
         public static void Print(Simulation sim)
         {
+            // Chiglel bur deer irsen, garsan, huleej bui mashin bolon yavganii medeelliig negtgen haruulna.
             Statistics st = sim.Stats;
             Console.WriteLine();
             Console.WriteLine("======== ТАЙЛАН (алхам " + sim.Step + ", seed " + sim.Config.Seed + ") ========");
@@ -38,6 +39,17 @@ namespace RoundaboutSim.Sim
             Console.WriteLine("Осол: " + st.Get("accidents") + ", дахин чиглүүлсэн машин: " + st.Get("reroutes"));
 
             Console.WriteLine("Гарал -> очих матриц (нэвтэрсэн машин):");
+            Console.WriteLine("Явган хүний гарцын мэдээлэл:");
+            for (int a = 0; a < Simulation.Arms; a++)
+            {
+                PedestrianCrossing crossing = sim.Crossings[a];
+                Console.WriteLine("  " + Simulation.ArmNames[a] + ": "
+                    + (crossing.IsWalkSignal ? "ногоон дохио ассан" : "явган хүний дохио улаан")
+                    + ", дараалалд хүлээж буй хүн " + crossing.WaitingPeople
+                    + ", хүлээж буй бүлэг " + crossing.WaitingGroups
+                    + ", гарцаар нэвтэрсэн хүн " + crossing.TotalCrossed);
+            }
+
             Console.Write("          ");
             for (int d = 0; d < Simulation.Arms; d++) Console.Write(Simulation.ArmNames[d].PadLeft(8));
             Console.WriteLine();

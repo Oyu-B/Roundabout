@@ -29,6 +29,7 @@ namespace RoundaboutSim.DataStructures
         }
 
         /// <summary>O(1)</summary>
+        // u zanilaanaas v zanilaa ruu neg chigleltai holbolt uusgene.
         public void AddEdge(int u, int v) { Check(u); Check(v); adj[u, v] = true; }
 
         /// <summary>O(1). Байхгүй холбоос бол false.</summary>
@@ -45,6 +46,7 @@ namespace RoundaboutSim.DataStructures
         /// <summary>O(V)</summary>
         public int[] Neighbors(int u)
         {
+            // Ene zanilaanaas shuud holbogdson zanilaany dugaaruudiig butsaana.
             Check(u);
             int c = 0;
             for (int v = 0; v < n; v++) if (adj[u, v]) c++;
@@ -63,6 +65,7 @@ namespace RoundaboutSim.DataStructures
         /// </summary>
         public int[] ShortestPath(int src, int dst)
         {
+            // BFS ashiglan haagdaagui zanilaanuudiig shalgaj, hamgiin bogino zamyg olno.
             Check(src); Check(dst);
             if (blocked[src] || blocked[dst]) return null;
 
@@ -104,6 +107,7 @@ namespace RoundaboutSim.DataStructures
         /// <summary>Хамгийн богино замын холбоосын тоо, зам байхгүй бол -1.</summary>
         public int Distance(int src, int dst)
         {
+            // Hamgiin bogino zamyn alhamyn toog olno; zam baihgui bol -1 butsaana.
             int[] p = ShortestPath(src, dst);
             return p == null ? -1 : p.Length - 1;
         }
